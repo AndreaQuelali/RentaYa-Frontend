@@ -9,7 +9,12 @@ import React, {
 import { AppState, AppStateStatus } from "react-native";
 import { notificationApi } from "@/lib/notificationApi";
 import { useAuth } from "@/hooks/auth/use-auth";
-import { disconnectSocket, onNotification, offNotification } from "@/lib/socket";
+import {
+  connectSocket,
+  disconnectSocket,
+  onNotification,
+  offNotification,
+} from "@/lib/socket";
 
 interface NotificationContextType {
   unreadCount: number;
@@ -55,17 +60,14 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
       return;
     }
 
-    // Conectar socket y suscribirse a notificaciones
     let socketCleanup: (() => void) | null = null;
 
     const setupSocket = async () => {
       try {
-        
-        // Escuchar notificaciones en tiempo real
-        const handleNotification = (data: any) => {
-          // Incrementar contador cuando llega una notificación
+        await connectSocket(user.id);
+
+        const handleNotification = () => {
           incrementUnreadCount();
-          // También refrescar el contador para asegurar sincronización
           refreshUnreadCount();
         };
 
@@ -80,19 +82,18 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
     };
 
     setupSocket();
-
-    // Actualizar inmediatamente al cargar
     refreshUnreadCount();
 
-    // Actualizar cada 10 segundos (menos frecuente ya que tenemos sockets)
     const interval = setInterval(refreshUnreadCount, 10000);
 
-    // Listener para cuando la app vuelve al foreground
-    const subscription = AppState.addEventListener("change", (nextAppState: AppStateStatus) => {
-      if (nextAppState === "active") {
-        refreshUnreadCount();
+    const subscription = AppState.addEventListener(
+      "change",
+      (nextAppState: AppStateStatus) => {
+        if (nextAppState === "active") {
+          refreshUnreadCount();
+        }
       }
-    });
+    );
 
     return () => {
       clearInterval(interval);
