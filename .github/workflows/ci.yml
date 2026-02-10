@@ -1,0 +1,35 @@
+name: RentaYa - Integración Continua (CI)
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+
+jobs:
+  build-and-test:
+    name: Build & Test Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📥 Checkout Código
+        uses: actions/checkout@v4
+
+      - name: 🟢 Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: 📦 Instalar Dependencias
+        run: npm ci --legacy-peer-deps
+
+      - name: 🔍 TypeScript Compile Check
+        run: npx tsc --noEmit
+
+      - name: 🧪 Ejecutar Pruebas Unitarias (Jest)
+        run: npm run test
