@@ -1,5 +1,5 @@
 import React, { createContext, useContext } from 'react';
-import { useAuthV2, User } from '@/hooks/auth/use-auth-v2';
+import { useAuth as useAuthHook, User } from '@/hooks/auth/use-auth';
 
 interface AuthContextType {
   user: User | null;
@@ -17,7 +17,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const auth = useAuthV2();
+  const auth = useAuthHook();
 
   return <AuthContext.Provider value={auth}>{children}</AuthContext.Provider>;
 }
