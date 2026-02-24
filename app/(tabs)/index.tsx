@@ -10,10 +10,10 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import Logo from "@/assets/logo";
 import { api } from "@/lib/api";
-import PropertyCard from "@/components/PropertyCard";
+import PropertyCard from "@/components/property/PropertyCard";
 import { router, useFocusEffect } from "expo-router";
-import SearchBar from "@/components/SearchBar";
-import FilterModal, { FilterValues } from "@/components/FilterModal";
+import SearchBar from "@/components/ui/SearchBar";
+import FilterModal, { FilterValues } from "@/components/property/FilterModal";
 import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
 
 interface Property {
@@ -124,9 +124,10 @@ export default function HomeScreen() {
       // Filtro por modalidad
       if (filters.modalidad) {
         filtered = filtered.filter((property) => {
-          const operationTypeName = typeof property.operationType === 'object' && property.operationType?.name
-            ? property.operationType.name
-            : property.operationType || '';
+          const opType = property.operationType;
+          const operationTypeName = (typeof opType === 'object' && opType !== null)
+            ? opType.name
+            : (typeof opType === 'string' ? opType : '');
           return operationTypeName.toLowerCase() === filters.modalidad?.toLowerCase();
         });
       }
@@ -151,8 +152,9 @@ export default function HomeScreen() {
     router.push(`/property/${propertyId}`);
   };
 
-  const getOperationTypeLabel = (operationType: string | { id: string; name: string }) => {
-    if (typeof operationType === 'object' && operationType?.name) {
+  const getOperationTypeLabel = (operationType: string | { id: string; name: string } | null | undefined): string => {
+    if (!operationType) return '';
+    if (typeof operationType === 'object' && 'name' in operationType) {
       return operationType.name;
     }
     const labels: { [key: string]: string } = {
@@ -161,7 +163,7 @@ export default function HomeScreen() {
       rent: "Alquiler",
       anticretico: "Anticrético",
     };
-    return labels[operationType as string] || operationType;
+    return labels[operationType as string] || (typeof operationType === 'string' ? operationType : '');
   };
 
   return (
@@ -240,7 +242,7 @@ export default function HomeScreen() {
               <Text className="text-red-500 mt-2 text-center">{error}</Text>
               <Pressable
                 className="mt-4 bg-red-500 px-4 py-2 rounded-lg"
-                onPress={fetchData}
+                onPress={() => fetchData()}
               >
                 <Text className="text-white font-semibold">Reintentar</Text>
               </Pressable>

@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
-import NewPropertyForm from "@/components/NewPropertyForm";
+import NewPropertyForm from "@/components/property/NewPropertyForm";
 import { useUserProperties } from "@/hooks/properties/useUserProperties";
 import {
   translateStatus,
@@ -23,9 +23,9 @@ import {
 } from "@/utils/propertyHelpers";
 import { UserProperty } from "@/types/property";
 import Logo from "@/assets/logo";
-import AssignUserModal from "@/components/AssignUserModal";
-import LoadingOverlay from "@/components/LoadingOverlay";
-import ConfirmDialog from "@/components/ConfirmDialog";
+import AssignUserModal from "@/components/property/AssignUserModal";
+import LoadingOverlay from "@/components/ui/LoadingOverlay";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
 
 export default function PropertiesScreen() {
   const [showForm, setShowForm] = useState(false);
@@ -300,7 +300,7 @@ export default function PropertiesScreen() {
                 <Text className="text-red-500 mt-2 text-center">{error}</Text>
                 <Pressable
                   className="mt-4 bg-red-500 px-4 py-2 rounded-lg"
-                  onPress={fetchUserProperties}
+                  onPress={() => fetchUserProperties()}
                 >
                   <Text className="text-white font-semibold">Reintentar</Text>
                 </Pressable>

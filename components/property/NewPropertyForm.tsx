@@ -9,8 +9,8 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import PhotoUrlPicker from "./PhotoUpload";
 import { usePropertyForm } from "@/hooks/properties/usePropertyForm";
-import { FormField } from "./property-form/FormField";
-import { SelectField } from "./property-form/SelectField";
+import { FormField } from "../property-form/FormField";
+import { SelectField } from "../property-form/SelectField";
 import { UserProperty } from "@/types/property";
 import LocationPicker from "./LocationPicker";
 import {
@@ -18,7 +18,7 @@ import {
   usePropertyTypes,
   useProvinces,
   usePaymentTypes,
-} from "@/hooks/property/use-catalogs";
+} from "@/hooks/properties/use-catalogs";
 
 interface NewPropertyFormProps {
   propertyToEdit?: UserProperty | null;

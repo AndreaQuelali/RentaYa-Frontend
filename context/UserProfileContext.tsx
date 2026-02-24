@@ -1,17 +1,7 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useCallback } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
-
-interface UserProfile {
-  id: string;
-  email: string;
-  fullName: string;
-  phone: string;
-  profilePhoto: string | null;
-  verificationStatus: string;
-  createdAt: string;
-  updatedAt: string;
-}
+import { useAuthStore, UserProfile } from '@/hooks/auth/useAuthStore';
 
 interface UserProfileContextType {
   profile: UserProfile | null;
@@ -29,9 +19,14 @@ export const UserProfileContext = createContext<UserProfileContextType | undefin
 
 export function UserProfileProvider({ children }: { children: React.ReactNode }) {
   const { user, updateUser } = useAuth();
-  const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  
+  const profile = useAuthStore((state) => state.profile);
+  const loading = useAuthStore((state) => state.profileLoading);
+  const error = useAuthStore((state) => state.profileError);
+  
+  const setProfile = useAuthStore((state) => state.setProfile);
+  const setLoading = useAuthStore((state) => state.setProfileLoading);
+  const setError = useAuthStore((state) => state.setProfileError);
 
   useEffect(() => {
     if (user?.id) {
@@ -54,8 +49,7 @@ export function UserProfileProvider({ children }: { children: React.ReactNode })
     }
   }, [user?.id, user?.profilePhoto, user?.fullName, user?.phone, user?.email]);
 
-  
-  const fetchProfile = async () => {
+  const fetchProfile = useCallback(async () => {
     if (!user?.id) {
       return;
     }
@@ -67,15 +61,15 @@ export function UserProfileProvider({ children }: { children: React.ReactNode })
         throw new Error('Profile mismatch during manual fetch');
       }
       setProfile(fetchedProfile);
-    } catch (error) {
-      console.error('[Profile] Error in manual fetch:', error);
+    } catch (err) {
+      console.error('[Profile] Error in manual fetch:', err);
       setProfile(null);
     } finally {
       setLoading(false);
     }
-  };
+  }, [user?.id, setProfile, setLoading]);
 
-  const updateProfile = async (data: Partial<UserProfile>) => {
+  const updateProfile = useCallback(async (data: Partial<UserProfile>) => {
     try {
       const response = await api.put('/api/users/profile', data);
       const updatedProfile = response.data.data as UserProfile;
@@ -92,9 +86,9 @@ export function UserProfileProvider({ children }: { children: React.ReactNode })
       console.error('[Profile] Error updating profile:', err);
       throw err;
     }
-  };
+  }, [user?.id, setProfile, updateUser]);
 
-  const uploadProfileImage = async (uri: string) => {
+  const uploadProfileImage = useCallback(async (uri: string) => {
     try {
       const formData = new FormData();
       const filename = uri.split('/').pop() || 'profile.jpg';
@@ -125,19 +119,19 @@ export function UserProfileProvider({ children }: { children: React.ReactNode })
       console.error('[Profile] Error uploading profile image:', err);
       throw err;
     }
-  };
+  }, [user?.id, setProfile, updateUser]);
 
-  const refreshProfile = async () => {
+  const refreshProfile = useCallback(async () => {
     await fetchProfile();
-  };
+  }, [fetchProfile]);
 
-  const clearProfile = () => {
+  const clearProfile = useCallback(() => {
     setProfile(null);
     setLoading(false);
     setError(null);
-  };
+  }, [setProfile, setLoading, setError]);
 
-  const setProfileFromLogin = (userData: any) => {
+  const setProfileFromLogin = useCallback((userData: any) => {
     const userProfile: UserProfile = {
       id: userData.id,
       email: userData.email,
@@ -151,7 +145,7 @@ export function UserProfileProvider({ children }: { children: React.ReactNode })
     setProfile(userProfile);
     setLoading(false);
     setError(null);
-  };
+  }, [setProfile, setLoading, setError]);
 
   return (
     <UserProfileContext.Provider

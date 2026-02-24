@@ -1,55 +1,61 @@
-import { useState, useCallback } from "react";
+import { useCallback } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { UserProperty } from "@/types/property";
+import { getErrorMessage } from "@/utils/errorHelpers";
+import { Alert } from "react-native";
+import { AxiosError } from "axios";
 
 export const useUserProperties = () => {
-  const [properties, setProperties] = useState<UserProperty[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [initialLoad, setInitialLoad] = useState(true);
-  const [deletingPropertyId, setDeletingPropertyId] = useState<string | null>(
-    null
-  );
+  const queryClient = useQueryClient();
 
-  const fetchUserProperties = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
+  const {
+    data: properties = [],
+    isLoading: loading,
+    error: fetchError,
+    refetch: fetchUserProperties,
+  } = useQuery<UserProperty[], AxiosError<{ message?: string }>>({
+    queryKey: ["user-properties"],
+    queryFn: async () => {
       const res = await api.get("/api/properties/user/my-properties");
-      setProperties(res.data.data || []);
-    } catch (e: any) {
-      console.error("Error fetching user properties:", e);
-      setError("No se pudieron cargar tus propiedades");
-    } finally {
-      setLoading(false);
-      setInitialLoad(false);
-    }
-  }, []);
-
-  const deleteProperty = useCallback(
-    async (propertyId: string): Promise<boolean> => {
-      try {
-        setDeletingPropertyId(propertyId);
-        await api.delete(`/api/properties/${propertyId}`);
-        setProperties((prev) => prev.filter((p) => p.id !== propertyId));
-        return true;
-      } catch (e: any) {
-        console.error("Error deleting property:", e);
-        setError("No se pudo eliminar la propiedad");
-        return false;
-      } finally {
-        setDeletingPropertyId(null);
-      }
+      return res.data.data || [];
     },
-    []
-  );
+  });
+
+  const deleteMutation = useMutation<boolean, AxiosError<{ message?: string }>, string>({
+    mutationFn: async (propertyId: string) => {
+      await api.delete(`/api/properties/${propertyId}`);
+      return true;
+    },
+    onSuccess: (_, propertyId) => {
+      // Optimistic update of local cache
+      queryClient.setQueryData<UserProperty[]>(["user-properties"], (prev) =>
+        prev ? prev.filter((p) => p.id !== propertyId) : []
+      );
+      queryClient.invalidateQueries({ queryKey: ["user-properties"] });
+    },
+    onError: (err) => {
+      const message = getErrorMessage(err, "No se pudo eliminar la propiedad");
+      Alert.alert("Error", message);
+    },
+  });
+
+  const deleteProperty = useCallback(async (propertyId: string): Promise<boolean> => {
+    try {
+      await deleteMutation.mutateAsync(propertyId);
+      return true;
+    } catch (e) {
+      console.error("Error in deleteProperty hook wrapper:", e);
+      return false;
+    }
+  }, [deleteMutation]);
 
   return {
     properties,
     loading,
-    error,
-    initialLoad,
-    deletingPropertyId,
+    error: fetchError ? getErrorMessage(fetchError, "No se pudieron cargar tus propiedades") : null,
+    initialLoad: loading,
+    deletingPropertyId: deleteMutation.isPending ? deleteMutation.variables : null,
     fetchUserProperties,
     deleteProperty,
   };

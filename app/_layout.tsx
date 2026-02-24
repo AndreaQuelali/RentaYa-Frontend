@@ -6,7 +6,7 @@ import {
 import { Stack, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import "@/global.css";
-import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useColorScheme } from "@/hooks/theme/use-color-scheme";
 import { AuthProvider } from "@/context/AuthContext";
 import { UserProfileProvider } from "@/context/UserProfileContext";
 import { NotificationProvider } from "@/context/NotificationContext";
@@ -89,13 +89,6 @@ function RootLayoutNav() {
           headerShown: false,
           presentation: "card",
           gestureEnabled: true,
-        }}
-      />
-      <Stack.Screen
-        name="modal"
-        options={{
-          presentation: "modal",
-          title: "Modal",
         }}
       />
     </Stack>

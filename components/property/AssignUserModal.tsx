@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Modal, View, Text, TextInput, Pressable, TouchableOpacity, ScrollView, ActivityIndicator } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import DatePicker from "./DatePicker";
+import DatePicker from "../ui/DatePicker";
 
 type Props = {
   visible: boolean;

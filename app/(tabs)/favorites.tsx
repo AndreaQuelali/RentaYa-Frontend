@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, ScrollView, ActivityIndicator } from 'react-native';
 import Logo from '@/assets/logo';
 import { api } from '@/lib/api';
-import PropertyCard from '@/components/PropertyCard';
+import PropertyCard from '@/components/property/PropertyCard';
 import { useFocusEffect, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 

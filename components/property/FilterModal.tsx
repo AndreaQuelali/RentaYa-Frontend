@@ -12,7 +12,7 @@ import {
   useProvinces,
   usePropertyTypes,
   useOperationTypes,
-} from "@/hooks/property/use-catalogs";
+} from "@/hooks/properties/use-catalogs";
 
 interface FilterModalProps {
   visible: boolean;

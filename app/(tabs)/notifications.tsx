@@ -11,8 +11,8 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "expo-router";
 import Logo from "@/assets/logo";
-import { useNotifications } from "@/hooks/useNotifications";
-import { NotificationItem } from "@/components/NotificationItem";
+import { useNotifications } from "@/hooks/notifications/use-notifications";
+import { NotificationItem } from "@/components/notification/NotificationItem";
 import { NotificationType } from "@/types/notification";
 import { useNotificationContext } from "@/context/NotificationContext";
 
@@ -62,7 +62,7 @@ export default function NotificationsScreen() {
         { text: "Cancelar", style: "cancel" },
         {
           text: "Marcar todas",
-          onPress: markAllAsRead,
+          onPress: () => markAllAsRead(),
         },
       ]
     );
@@ -82,7 +82,7 @@ export default function NotificationsScreen() {
         {
           text: "Eliminar todas",
           style: "destructive",
-          onPress: deleteAllNotifications,
+          onPress: () => deleteAllNotifications(),
         },
       ]
     );

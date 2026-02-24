@@ -19,7 +19,7 @@ import {
   usePropertyTypes,
   useOperationTypes,
   useProvinces,
-} from "@/hooks/property/use-catalogs";
+} from "@/hooks/properties/use-catalogs";
 // Estas importaciones requieren que tengas instalados los paquetes de Expo correspondientes.
 // Si aún no los tienes, puedes instalarlos con:
 //   npx expo install expo-print expo-file-system expo-sharing

@@ -22,7 +22,7 @@ import {
 } from "@/utils/contactHelpers";
 import { api } from "@/lib/api";
 import { useAuth } from "@/hooks/auth/use-auth";
-import RatingModal from "@/components/RatingModal";
+import RatingModal from "@/components/property/RatingModal";
 
 type FilterType = "all" | InterestStatus;
 

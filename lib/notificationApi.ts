@@ -4,18 +4,9 @@ import { Notification, NotificationFilters, UnreadCountResponse } from "@/types/
 export const notificationApi = {
   // Obtener todas las notificaciones con filtros opcionales
   getNotifications: async (filters?: NotificationFilters) => {
-    const params = new URLSearchParams();
-    
-    if (filters?.read !== undefined) {
-      params.append("read", filters.read.toString());
-    }
-    
-    if (filters?.type) {
-      params.append("type", filters.type);
-    }
-
     const response = await api.get<{ success: boolean; data: Notification[]; message: string }>(
-      `/api/notifications?${params.toString()}`
+      "/api/notifications",
+      { params: filters }
     );
     return response.data.data;
   },

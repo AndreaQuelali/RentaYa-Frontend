@@ -7,14 +7,14 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import SelectableChip from "@/components/SelectableChip";
-import StepIndicator from "@/components/StepIndicator";
+import SelectableChip from "@/components/ui/SelectableChip";
+import StepIndicator from "@/components/ui/StepIndicator";
 import { useSavePreferences } from "@/hooks/auth/use-preferences";
 import {
   useOperationTypes,
   usePropertyTypes,
   useProvinces,
-} from "@/hooks/property/use-catalogs";
+} from "@/hooks/properties/use-catalogs";
 
 export default function PreferencesScreen() {
   const [currentStep, setCurrentStep] = useState(1);

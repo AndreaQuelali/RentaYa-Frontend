@@ -14,7 +14,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { usePropertyDetail } from "@/hooks/properties/usePropertyDetail";
 import { formatPrice } from "@/utils/propertyHelpers";
-import PropertyMap from "@/components/PropertyMap";
+import PropertyMap from "@/components/property/PropertyMap";
 import {
   handleCall,
   handleEmail,
@@ -26,7 +26,7 @@ import {
   useMyInterests,
   useCreateInterest,
 } from "@/hooks/interests/useInterests";
-import CreateReportModal from "@/components/CreateReportModal";
+import CreateReportModal from "@/components/property/CreateReportModal";
 
 
 const { width } = Dimensions.get("window");
@@ -65,7 +65,9 @@ export default function PropertyDetailScreen() {
   }, [property]);
 
   const priceText = property?.price ? formatPrice(property.price) : "—";
-  const tipoText = property?.operationType;
+  const tipoText = typeof property?.operationType === 'object' && property?.operationType !== null
+    ? property.operationType.name
+    : (typeof property?.operationType === 'string' ? property.operationType : '');
 
   React.useEffect(() => {
     const loadFav = async () => {
